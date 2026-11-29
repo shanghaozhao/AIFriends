@@ -29,6 +29,7 @@ async function handleSend(){
         friend_id: props.friendId,
         message: content
       },
+      //每次传过来一个数据这里会接受，isDone判断是否结束
       onmessage(data,isDone){
         if(isDone){
           isRecording = false

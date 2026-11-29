@@ -87,7 +87,7 @@ function handleSearch() {
           <router-link :to="{ name: 'create-character' }" active-class="menu-focus" class="is-drawer-close:tooltip is-drawer-close:tooltip-right py-1.5" data-tip="AI创作">
             <!-- Create icon -->
             <CreateIcon />
-            <span class="is-drawer-close:hidden text-lg ml-2 whitespace-nowrap">Create AI</span>
+            <span class="is-drawer-close:hidden text-lg ml-2 whitespace-nowrap">Create Character</span>
           </router-link>
         </li>
         <!-- List item -->
@@ -95,7 +95,7 @@ function handleSearch() {
           <router-link :to="{ name: 'friendslist' }" active-class="menu-focus" class="is-drawer-close:tooltip is-drawer-close:tooltip-right py-1.5" data-tip="Friends">
             <!-- Friends icon -->
             <FriendIcon />
-            <span class="is-drawer-close:hidden text-lg ml-2 whitespace-nowrap">AI List</span>
+            <span class="is-drawer-close:hidden text-lg ml-2 whitespace-nowrap">AI Friends</span>
           </router-link>
         </li>
         <!-- List item -->

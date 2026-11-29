@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from web.models.friend import Friend
+from web.models.friend import Friend, Message
 from web.views.friend.message.chat.graph import ChatGraph
 
 # 让他支持这个SSE 流式返回
@@ -38,16 +38,36 @@ class MessageChatAPIView(APIView):
 
         # 使用这个stream_model就可以实现这里的流式返回了，但是返回的东西需要使用这个事件来使用
         def event_stream():
+            full_output = ""
             full_usage = {}
             for msg, metadata in app.stream(inputs,stream_mode="messages"):
                 if isinstance(msg, AIMessage): # 代码这写的是 BaseMessageChunk
                     if msg.content:
+                        full_output += msg.content
                         yield f"data: {json.dumps({'content' : msg.content},ensure_ascii=False)}\n\n"
                     if hasattr(msg, "usage_metadata") and msg.usage_metadata:
                         full_usage = msg.usage_metadata
 
             yield 'data: [DONE]\n\n'
-            print(full_usage)
+            # print(full_usage)
+            #{'input_tokens': 62, 'output_tokens': 82, 'total_tokens': 144, 'input_token_details': {'cache_read': 0}, 'output_token_details': {'reasoning': 34}}
+            input_tokens = full_usage.get('input_tokens', 0)
+            output_tokens = full_usage.get('output_tokens', 0)
+            total_tokens = full_usage.get('total_tokens', 0)
+            Message.objects.create(
+                friend=friend,
+                user_message=message[:500],
+                # 这里是把模型的东西都拿出来，不管是用户的输出，可能后面还有上下文的信息
+                # HumanMessage 是 Pydantic 模型对象，不能直接 json.dumps() 序列化。model_dump() 把它转成普通字典
+                input=json.dumps(
+                    [m.model_dump() for m in inputs["messages"]],
+                    ensure_ascii=False
+                )[:10000],
+                output=full_output[:500],
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                total_tokens=total_tokens
+            )
 
         # 这里设置为流式响应
         response = StreamingHttpResponse(event_stream(), content_type="text/event-stream")
