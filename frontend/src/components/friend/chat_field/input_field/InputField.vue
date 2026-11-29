@@ -6,6 +6,7 @@ import api from "@/js/http/api.ts";
 import streamApi from "@/js/http/streamApi.ts";
 
 const props = defineProps(['friendId'])
+const emit = defineEmits(['pushBackMessage', 'addToLastMessage'])
 const inputRef = useTemplateRef('input-ref')
 const message = ref('')
 let isRecording = false
@@ -22,6 +23,10 @@ async function handleSend(){
   if (!content) return
   message.value = ''
 
+  emit('pushBackMessage', {role: 'user', content: content, id: crypto.randomUUID()})
+  emit('pushBackMessage', {role: 'ai', content: '', id: crypto.randomUUID()})
+
+
   try{
     await streamApi('/api/friend/message/chat/',{
       //以下这些实在api中定义好的
@@ -34,7 +39,8 @@ async function handleSend(){
         if(isDone){
           isRecording = false
         }else if (data.content){
-          console.log(data.content)
+          // console.log(data.content)
+          emit('addToLastMessage', data.content)
         }
       },
       onerror(error){
