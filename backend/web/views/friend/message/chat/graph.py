@@ -60,7 +60,7 @@ class ChatGraph:
 
         # 定义大模型执行的逻辑（函数体）
         def model_call(state: AgentState) -> AgentState:
-            pprint(state['messages'])
+            # pprint(state['messages'])
             res = llm.invoke(state["messages"])
             return {"messages": res}
 
