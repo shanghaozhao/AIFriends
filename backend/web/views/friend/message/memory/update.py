@@ -36,10 +36,10 @@ def update_memory(friend):
         ]
     }
 
-    pprint(inputs)
+    # pprint(inputs)
     res = app.invoke(inputs) # 这里都是利用这个计算图总结历史信息
     friend.memory = res['messages'][-1].content
-    pprint(friend.memory)
+    # pprint(friend.memory)
 
     friend.update_time = now()
     friend.save()
