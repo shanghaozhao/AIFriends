@@ -10,6 +10,8 @@ from rest_framework.permissions import IsAuthenticated
 
 from web.models.friend import Friend, Message, SystemPrompt
 from web.views.friend.message.chat.graph import ChatGraph
+from web.views.friend.message.memory.update import update_memory
+
 
 # 让他支持这个SSE 流式返回
 class SSERenderer(BaseRenderer):
@@ -25,6 +27,7 @@ def add_system_prompt(state, friend):
     for sp in system_prompts:
         prompt += sp.prompt
     prompt += f'\n【角色性格】\n{friend.character.profile}\n'
+    prompt += f'\n【历史记忆】\n{friend.memory}\n'
     return {'messages': [SystemMessage(prompt)] + msgs}
 
 # 加上最后的十轮对话
@@ -93,6 +96,9 @@ class MessageChatAPIView(APIView):
                 output_tokens=output_tokens,
                 total_tokens=total_tokens
             )
+
+            if Message.objects.filter(friend=friend).count() % 1 == 0:
+                update_memory(friend)
 
         # 这里设置为流式响应
         response = StreamingHttpResponse(event_stream(), content_type="text/event-stream")
