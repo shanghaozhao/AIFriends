@@ -9,7 +9,7 @@ const props = defineProps(['friendId'])
 const emit = defineEmits(['pushBackMessage', 'addToLastMessage'])
 const inputRef = useTemplateRef('input-ref')
 const message = ref('')
-let isRecording = false
+let processId = 0
 
 function focus() {
   inputRef.value.focus()
@@ -20,8 +20,7 @@ async function handleSend(){
   const content = message.value.trim()
   if (!content) return
 
-  if (isRecording) return
-  isRecording = true
+  let curId = ++ processId
 
   message.value = ''
 
@@ -38,19 +37,20 @@ async function handleSend(){
       },
       //每次传过来一个数据这里会接受，isDone判断是否结束
       onmessage(data,isDone){
-        if(isDone){
-          isRecording = false
-        }else if (data.content){
+        // 前端判断当前的processId和curId不相等
+        // 效果就是直接停止当前的对话转向下次的对话
+        if (curId !== processId) return
+
+        if (data.content){
           // console.log(data.content)
           emit('addToLastMessage', data.content)
         }
       },
       onerror(error){
-        isRecording = false
       }
     })
   }catch(error){
-    console.log(error)
+
   }
 }
 
