@@ -8,3 +8,4 @@ static/
 .env
 backend/web/document/data.txt
 backend/web/document/lancedb_storage
+frontend/public/vad/

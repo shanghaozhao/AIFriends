@@ -16,11 +16,13 @@ function focus() {
 }
 
 async function handleSend(){
-  if (isRecording) return
-  isRecording = true
 
   const content = message.value.trim()
   if (!content) return
+
+  if (isRecording) return
+  isRecording = true
+
   message.value = ''
 
   emit('pushBackMessage', {role: 'user', content: content, id: crypto.randomUUID()})
