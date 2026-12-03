@@ -4,20 +4,27 @@ import MicIcon from "@/components/friend/icons/MicIcon.vue";
 import {ref, useTemplateRef} from "vue";
 import api from "@/js/http/api.ts";
 import streamApi from "@/js/http/streamApi.ts";
+import Microphone from "@/components/friend/chat_field/input_field/Microphone.vue";
 
 const props = defineProps(['friendId'])
 const emit = defineEmits(['pushBackMessage', 'addToLastMessage'])
 const inputRef = useTemplateRef('input-ref')
 const message = ref('')
 let processId = 0
+const showMicrophone = ref(false)
 
 function focus() {
   inputRef.value.focus()
 }
+//event是默认就有的参数，我们将语音消息传递给audio_msg接受
+async function handleSend(event,audio_msg){
 
-async function handleSend(){
-
-  const content = message.value.trim()
+  let content
+  if (audio_msg) {
+    content = audio_msg.trim()
+  } else {
+    content = message.value.trim()
+  }
   if (!content) return
 
   let curId = ++ processId
@@ -53,12 +60,21 @@ async function handleSend(){
 
   }
 }
-
-defineExpose({ focus })
+function close() {
+  ++ processId
+  showMicrophone.value = false
+}
+function handleStop(){
+  ++ processId
+}
+defineExpose({
+  focus,
+  close
+})
 </script>
 
 <template>
-  <form @submit.prevent="handleSend" class="absolute bottom-4 left-2 h-12 w-86 flex items-center">
+  <form v-if="!showMicrophone" @submit.prevent="handleSend" class="absolute bottom-4 left-2 h-12 w-86 flex items-center">
     <input
         ref="input-ref"
         v-model="message"
@@ -69,10 +85,16 @@ defineExpose({ focus })
     <div @click="handleSend" class="absolute right-2 w-8 h-8 flex justify-center items-center cursor-pointer">
       <SendIcon />
     </div>
-    <div class="absolute right-10 w-8 h-8 flex justify-center items-center cursor-pointer">
+    <div @click="showMicrophone = true" class="absolute right-10 w-8 h-8 flex justify-center items-center cursor-pointer">
       <MicIcon />
     </div>
   </form>
+  <Microphone
+      v-else
+      @close="showMicrophone = false"
+      @send="handleSend"
+      @stop="handleStop"
+  />
 </template>
 
 
